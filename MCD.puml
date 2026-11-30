@@ -1,0 +1,132 @@
+@startuml MCD_ACC
+' MCD Merise - Aux Claviers Citoyens
+' Entités = rectangles bleus ; associations = rectangles arrondis jaunes
+' Cardinalité placée du côté de l'entité concernée
+left to right direction
+skinparam shadowing false
+skinparam linetype ortho
+skinparam rectangle {
+  BackgroundColor #DAE8FC
+  BorderColor #6C8EBF
+  RoundCorner 0
+}
+skinparam rectangle<<asso>> {
+  BackgroundColor #FFF2CC
+  BorderColor #D6B656
+  RoundCorner 30
+}
+
+' ---------- ENTITÉS ----------
+rectangle e_evt [
+**EVENEMENT**
+----
+__id_evenement__
+libelle
+nb_points
+]
+rectangle e_jeu [
+**JEU**
+----
+__id_jeu__
+titre
+url_image
+]
+rectangle e_tour [
+**TOURNOI**
+----
+__id_tournoi__
+nom
+statut (actif/inactif)
+date_debut
+date_fin
+]
+rectangle e_rnd [
+**ROUND**
+----
+__id_round__
+numero_round
+]
+rectangle e_mat [
+**MATCH**
+----
+__id_match__
+numero_match
+]
+rectangle e_equ [
+**EQUIPE**
+----
+__id_equipe__
+nom
+url_image
+points_tournoi
+]
+rectangle e_jou [
+**JOUEUR**
+----
+__id_joueur__
+tagname
+url_avatar
+]
+rectangle e_eta [
+**ETABLISSEMENT**
+----
+__id_etablissement__
+nom
+type
+ville
+]
+rectangle e_usr [
+**UTILISATEUR**
+----
+__id_utilisateur__
+email
+mot_de_passe
+nom
+]
+
+' ---------- ASSOCIATIONS ----------
+rectangle a_def  <<asso>> [**DEFINIR**]
+rectangle a_pra  <<asso>> [**PRATIQUER**]
+rectangle a_con  <<asso>> [**CONTENIR**]
+rectangle a_ins  <<asso>> [**INSCRIRE**]
+rectangle a_app  <<asso>> [**APPARTENIR**]
+rectangle a_com  <<asso>> [**COMPOSER**]
+rectangle a_rep  <<asso>> [**REPRESENTER**]
+rectangle a_par  <<asso>> [
+**PARTICIPER**
+----
+score
+]
+
+' ---------- LIENS + CARDINALITÉS ----------
+e_evt "1,1" -right- a_def
+a_def -right- "0,N" e_jeu
+
+e_tour "1,1" -up- a_pra
+a_pra -up- "0,N" e_jeu
+
+e_rnd "1,1" -right- a_con
+a_con -right- "0,N" e_tour
+
+e_equ "1,1" -left- a_ins
+a_ins -left- "0,N" e_tour
+
+e_mat "1,1" -up- a_app
+a_app -up- "0,N" e_rnd
+
+e_mat "0,N" -right- a_par
+a_par -right- "0,N" e_equ
+
+e_jou "1,1" -left- a_com
+a_com -left- "0,N" e_equ
+
+e_eta "1,1" -down- a_rep
+a_rep -down- "0,N" e_equ
+
+e_usr -[hidden]- e_jou
+
+note bottom of e_mat
+  EQUIPE, ROUND et MATCH : identification relative (CIF).
+  UTILISATEUR (admins de l'API) est indépendant du reste.
+end note
+@enduml
