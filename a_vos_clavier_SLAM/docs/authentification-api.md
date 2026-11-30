@@ -13,7 +13,7 @@ Partie « Authentification » du cahier des charges. Elle repose sur Laravel For
 | Fonction (cahier) | Route | Entrée | Réponse |
 | --- | --- | --- | --- |
 | User login | `POST /api/login` | `email`, `password` | 200 si réussi, 401 sinon (avec `errors`) ; 429 après 5 tentatives en une minute pour le même e-mail et la même IP |
-| Register a new user | `POST /api/register` | `email`, `password` (8 à 48 caractères), `name` facultatif | 201 si réussi, 401 sinon (avec `errors`) |
+| Register a new user | `POST /api/register` | `name`, `email`, `password` (8 à 48 caractères) | 201 si réussi, 401 sinon (avec `errors`) |
 | Get the current authenticated user | `GET /api/user` | le cookie de session | 200 `{"data": {"id", "email", "name"}}`, 401 pour un visiteur |
 | (déconnexion) | `POST /api/logout` | le cookie de session | 204 |
 
@@ -50,7 +50,7 @@ curl -i -b cookies.txt http://127.0.0.1:8000/api/user
 php artisan app:make-admin admin@exemple.test
 ```
 
-La commande demande un mot de passe si le compte n'existe pas. Avec Docker : `docker compose exec <service> php artisan app:make-admin ...`.
+Si le compte n'existe pas, la commande demande son nom et son mot de passe. Avec Docker : `docker compose exec <service> php artisan app:make-admin ...`.
 
 ## Protéger une route de données (pour le reste de l'équipe)
 

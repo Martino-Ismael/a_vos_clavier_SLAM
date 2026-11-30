@@ -30,9 +30,11 @@ class MakeAdmin extends Command
         $user = User::where('email', $email)->first();
 
         if ($user === null) {
+            $name = $this->ask('Nom du nouveau compte');
             $password = $this->secret('Mot de passe du nouveau compte (8 à 48 caractères)');
 
-            $validator = Validator::make(['email' => $email, 'password' => $password], [
+            $validator = Validator::make(['name' => $name, 'email' => $email, 'password' => $password], [
+                'name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'string', 'email', 'max:255'],
                 'password' => ['required', 'string', Password::default(), 'max:48'],
             ]);
@@ -46,6 +48,7 @@ class MakeAdmin extends Command
             }
 
             $user = User::create([
+                'name' => $name,
                 'email' => $email,
                 'password' => Hash::make($password),
             ]);
