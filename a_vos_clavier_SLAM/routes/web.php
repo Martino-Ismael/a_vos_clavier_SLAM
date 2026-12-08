@@ -121,6 +121,10 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::get('/equipes', [EquipeController::class, 'index'])->name('equipes.index');
 
     Route::middleware('auth')->group(function () {
+        //authentification : informations de la personne connectée (id, e-mail, nom),
+        // 401 pour un visiteur (voir docs/authentification-api.md)
+        Route::get('/user', CurrentUserController::class)->name('user');
+
         //route 6 : créer une équipe (joueur sans équipe, EquipePolicy::create)
         Route::post('/equipes', [EquipeController::class, 'store'])
             ->can('create', Equipe::class)
