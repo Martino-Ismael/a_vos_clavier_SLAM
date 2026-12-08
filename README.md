@@ -1,11 +1,11 @@
 # a_vos_clavier_SLAM
 
 ## Workflow projet “à vos clavier”:
-source de vérité = cahier des charges du projet
-1 branche = 1 modifications
-Lauryne valide les pull requests
-dans la PR préciser les détails importants: commandes, modification apportés, description finale
-valider une PR après un commit ou ne pas commit si une PR est en cours
+- source de vérité = cahier des charges du projet
+- 1 branche = 1 modifications
+- Lauryne valide les pull requests
+- dans la PR préciser les détails importants: commandes, modification apportés, description finale
+- valider une PR après un commit ou ne pas commit si une PR est en cours
 
 ## Procédure git sur sa branche (ex: dev-nom):
 - étape 0 : git status
