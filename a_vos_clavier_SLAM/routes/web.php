@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 | Un numéro par fonction du cahier des charges (13 fonctions) :
 |   1 à 3   : générique (accueil, connexion, inscription)
 |   4 à 8   : joueur (scores, bracket, équipe, profil)
-|   9 à 13  : admin
+|   9 à 13  : admin (une page /admin + des routes /api/admin/...)
 | Une fonction peut avoir plusieurs routes (une page et ses données JSON) :
 | son numéro apparaît alors dans le bloc des pages ET dans le bloc API.
 |
@@ -85,22 +85,12 @@ Route::middleware('auth')->group(function () {
     // qui sert aussi à la route 8, gestion de son équipe)
     Route::get('/dashboard', [JoueurController::class, 'dashboard'])->name('dashboard');
 
-    // Administration : réservée au rôle administrateur
-    Route::middleware('permission:gerer-utilisateurs')
-        ->prefix('admin')
-        ->name('admin.')
-        ->group(function () {
-            //route 9 : gestion des équipes (admin) — à faire
-
-            //route 10 : gestion des utilisateurs et des joueurs (admin)
-            Route::get('/users', [AdminController::class, 'index'])->name('users');
-
-            //route 11 : gestion des scores (admin) — à faire
-
-            //route 12 : gestion du tournoi et des rounds (admin) — à faire
-
-            //route 13 : gestion du jeu (admin) — à faire
-        });
+    //route 12 : gestion du tournoi et des rounds (page : dashboard admin
+    // « paramètres du tournoi », qui sert aussi aux routes 9, 10, 11 et 13)
+    // Réservée aux administrateurs (permission Spatie gerer-donnees)
+    Route::get('/admin', [AdminController::class, 'dashboard'])
+        ->middleware('permission:gerer-donnees')
+        ->name('admin.dashboard');
 });
 
 /*
@@ -156,5 +146,72 @@ Route::prefix('api')->name('api.')->group(function () {
             Route::delete('/equipes/{equipe}/membres/{user}', [EquipeController::class, 'retirerMembre'])
                 ->name('equipes.membres.destroy');
         });
+
+        /*
+        |----------------------------------------------------------------------
+        | API admin : /api/admin/...
+        |----------------------------------------------------------------------
+        |
+        | Réservée aux administrateurs : permission Spatie gerer-donnees,
+        | portée par le rôle administrateur (RoleSeeder).
+        | Exception à la règle « GET hors de auth » : les lectures admin
+        | contiennent des données privées (adresses e-mail…), elles sont
+        | donc protégées elles aussi.
+        |
+        */
+        Route::middleware('permission:gerer-donnees')
+            ->prefix('admin')
+            ->name('admin.')
+            ->group(function () {
+                //route 9 : gestion des équipes (admin)
+                Route::get('/equipes', [AdminController::class, 'listeEquipes'])
+                    ->name('equipes.index');
+                Route::put('/equipes/{equipe}', [AdminController::class, 'updateEquipe'])
+                    ->name('equipes.update');
+                Route::delete('/equipes/{equipe}', [AdminController::class, 'destroyEquipe'])
+                    ->name('equipes.destroy');
+                // Valider ou refuser l'inscription d'une équipe au tournoi
+                Route::patch('/equipes/{equipe}/inscription', [AdminController::class, 'updateInscription'])
+                    ->name('equipes.inscription.update');
+
+                //route 10 : gestion des utilisateurs et des joueurs (admin)
+                Route::get('/users', [AdminController::class, 'listeUsers'])
+                    ->name('users.index');
+
+                //route 11 : gestion des scores (admin)
+                Route::put('/matchs/{match}/score', [AdminController::class, 'updateScore'])
+                    ->name('matchs.score.update');
+                Route::delete('/matchs/{match}/score', [AdminController::class, 'resetScore'])
+                    ->name('matchs.score.destroy');
+                // Corriger directement les points d'une équipe au classement
+                Route::put('/classement/{equipe}', [AdminController::class, 'updateClassement'])
+                    ->name('classement.update');
+
+                //route 12 : gestion du tournoi et des rounds (admin)
+                // Un seul tournoi : pas de paramètre {tournoi}
+                Route::get('/tournoi', [AdminController::class, 'showTournoi'])
+                    ->name('tournoi.show');
+                Route::put('/tournoi', [AdminController::class, 'updateTournoi'])
+                    ->name('tournoi.update');
+                Route::post('/rounds', [AdminController::class, 'storeRound'])
+                    ->name('rounds.store');
+                Route::put('/rounds/{round}', [AdminController::class, 'updateRound'])
+                    ->name('rounds.update');
+                Route::delete('/rounds/{round}', [AdminController::class, 'destroyRound'])
+                    ->name('rounds.destroy');
+                // Un match appartient à un round : il se crée dans son round
+                Route::post('/rounds/{round}/matchs', [AdminController::class, 'storeMatch'])
+                    ->name('matchs.store');
+                Route::put('/matchs/{match}', [AdminController::class, 'updateMatch'])
+                    ->name('matchs.update');
+                Route::delete('/matchs/{match}', [AdminController::class, 'destroyMatch'])
+                    ->name('matchs.destroy');
+
+                //route 13 : gestion du jeu vidéo du tournoi (admin, une seule fiche)
+                Route::get('/jeu', [AdminController::class, 'showJeu'])
+                    ->name('jeu.show');
+                Route::put('/jeu', [AdminController::class, 'updateJeu'])
+                    ->name('jeu.update');
+            });
     });
 });
