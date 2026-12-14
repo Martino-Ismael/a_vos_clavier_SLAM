@@ -95,7 +95,7 @@ export function demarrerVueEnDirect(conteneur, charger, afficher) {
 
 export function bandeauDonneesFictives(reinitialiser = null) {
     return el('div', { class: 'mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-300', 'data-donnees-fictives': '' },
-        el('span', {}, "Données fictives : les contrôleurs de l'API ne sont pas encore écrits (MODE_FICTIF dans resources/js/api.js)."),
+        el('span', {}, "Données fictives : l'API n'est pas encore complète (MODE_FICTIF dans resources/js/api.js)."),
         reinitialiser
             ? el('button', { type: 'button', class: 'rounded-md border border-amber-500/40 px-3 py-1 hover:bg-amber-500/20', onClick: reinitialiser }, 'Réinitialiser les données fictives')
             : null,

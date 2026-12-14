@@ -1,8 +1,8 @@
 # Vues du front : ce qu'elles attendent des contrôleurs
 
-Les vues sont prêtes, mais **les contrôleurs n'existent pas encore** : les pages
-renvoient une erreur 500 tant qu'ils ne sont pas écrits. Ce document dit à
-celui ou celle qui les écrit ce que chaque vue attend.
+Les vues sont prêtes, mais **les méthodes qui affichent les pages n'existent pas
+encore** : les pages renvoient une erreur 500 tant qu'elles ne sont pas écrites.
+Ce document dit à celui ou celle qui les écrit ce que chaque vue attend.
 
 Répartition décidée par l'équipe : **l'administrateur gère toutes les équipes**
 (page `/admin`), **chaque joueur gère sa propre équipe** (pages `/equipes/creer`
@@ -13,16 +13,20 @@ administrateurs : la partie joueur est un choix de l'équipe en plus.
 
 | Route (nom) | Adresse | Méthode | Vue | Variable à passer |
 | --- | --- | --- | --- | --- |
-| `accueil` | `/` | `AccueilController::index` | `accueil` | — |
-| `login` | `/login` | `AuthentificationController::login` | `auth.login` | — |
-| `register` | `/register` | `AuthentificationController::register` | `auth.register` | — |
-| `scores.tournoi` | `/scores` | `TournoiController::scoresTournoi` | `tournoi.scores` | — |
-| `scores.round` | `/scores/rounds/{round}` | `TournoiController::scoresRound` | `tournoi.scores` | `round` (le round) |
-| `scores.match` | `/scores/matchs/{match}` | `TournoiController::scoresMatch` | `tournoi.scores` | `match` (le match) |
-| `bracket` | `/bracket` | `TournoiController::bracket` | `tournoi.bracket` | — |
-| `equipes.create` | `/equipes/creer` | `EquipeController::create` | `equipes.creer` | — |
-| `dashboard` | `/dashboard` | `JoueurController::dashboard` | `joueur.dashboard` | — |
-| `admin.dashboard` | `/admin` | `AdminController::dashboard` | `admin.dashboard` | — |
+| *(à remettre)* | `/` | — | `accueil` | — |
+| `login` | `/login` | `AuthController::login` | `auth.login` | — |
+| `register` | `/register` | `AuthController::register` | `auth.register` | — |
+| `scores.tournoi` | `/scores` | `TournamentController::scoresTournoi` | `tournoi.scores` | — |
+| `scores.round` | `/scores/rounds/{round}` | `TournamentController::scoresRound` | `tournoi.scores` | `round` (le round) |
+| `scores.match` | `/scores/matchs/{match}` | `TournamentController::scoresMatch` | `tournoi.scores` | `match` (le match) |
+| `bracket` | `/bracket` | `TournamentController::bracket` | `tournoi.bracket` | — |
+| `equipes.create` | `/equipes/creer` | `TeamController::create` | `equipes.creer` | — |
+| `dashboard` | `/dashboard` | `PlayerController::dashboard` | `joueur.dashboard` | — |
+| `admin.dashboard` | `/admin` | `UserController::dashboard` | `admin.dashboard` | — |
+
+**La route de l'accueil `/` n'existe plus dans `routes/web.php`** : il faut la
+remettre (par exemple `Route::view('/', 'accueil');`). Le bandeau et les pages
+de connexion utilisent l'adresse `/`.
 
 Exemple :
 
@@ -35,15 +39,19 @@ public function scoresRound($round)
 
 Les pages se remplissent ensuite en JavaScript, en appelant l'API ci-dessous.
 `tests/Feature/VuesTest.php` vérifie ces pages : ses tests « page » s'activent
-tout seuls quand le contrôleur correspondant existe.
+tout seuls quand la méthode correspondante existe.
 
 ## 2. Données : le JSON que les vues demandent à l'API
 
 Toutes les vues passent par `resources/js/api.js`. Tant que `MODE_FICTIF` vaut
 `true`, les requêtes partent vers `resources/js/api-fictive.js`, qui imite ces
-réponses avec des données fictives. **Quand les contrôleurs sont écrits, passer
-`MODE_FICTIF` à `false`.** Une ressource Laravel peut envelopper la réponse dans
-`data` : `api.js` l'enlève.
+réponses avec des données fictives. **Quand toutes les routes ci-dessous
+répondent, passer `MODE_FICTIF` à `false`.** Une ressource Laravel peut
+envelopper la réponse dans `data` : `api.js` l'enlève.
+
+Les routes du cahier C.6 et C.7 (`GameController`, `RoundController`,
+`MatchController`) existent déjà : les vues leur envoient exactement ce qu'elles
+valident (identifiants UUID créés par la page pour les rounds et les matchs).
 
 Objets qui reviennent souvent :
 
@@ -71,17 +79,19 @@ Objets qui reviennent souvent :
 | `DELETE /api/admin/equipes/{equipe}` | — | — |
 | `PATCH /api/admin/equipes/{equipe}/inscription` | `{ inscription: "validee" ou "refusee" }` | équipe |
 | `GET /api/admin/users` | — | `[{ id, name, email, administrateur, tagname, equipe: { id, nom } ou null }]` |
-| `PUT /api/admin/matchs/{match}/score` | `{ equipe_id, score }` | match |
 | `DELETE /api/admin/matchs/{match}/score` | — | match (scores remis à 0) |
 | `PUT /api/admin/classement/{equipe}` | `{ points_tournoi }` | équipe |
-| `GET /api/admin/tournoi` | — | `{ id, nom, date_debut, date_fin, actif }` |
-| `PUT /api/admin/tournoi` | `{ nom, date_debut, date_fin, actif }` | idem |
-| `POST /api/admin/rounds` | `{ numero_round }` | round |
-| `DELETE /api/admin/rounds/{round}` | — | — |
-| `POST /api/admin/rounds/{round}/matchs` | `{ numero_match, equipes: [id, id] }` | match |
-| `DELETE /api/admin/matchs/{match}` | — | — |
-| `GET /api/admin/jeu` | — | `{ id, titre, url_image }` |
-| `PUT /api/admin/jeu` | `{ titre, url_image }` | idem |
+| `GET /api/admin/tournoi` | — | `{ id, jeu_id, nom, date_debut, date_fin, actif }` (dates `2026-04-07` ou `07/04/2026`) |
+| `PUT /api/admin/tournoi` | `{ nom, date_debut, date_fin, actif }` (dates `2026-04-07`) | idem |
+| `GET /api/jeux/{jeu}` ✅ | — | `{ id, titre, url_image }` |
+| `PUT /api/jeux/{jeu}` ✅ | `{ titre, url_image }` | idem |
+| `POST /api/tournois/{tournoi}/rounds` ✅ | `{ rounds: [{ id, numero_round }] }` | — |
+| `DELETE /api/tournois/{tournoi}/rounds/{round}` ✅ | — | — |
+| `POST /api/rounds/{round}/matchs` ✅ | `{ id, numero_match, equipes: [id, id] }` | — |
+| `DELETE /api/rounds/{round}/matchs/{match}` ✅ | — | — |
+| `PUT /api/tournois/{tournoi}/matchs/{match}/score` ✅ | `{ equipe_id, score }` | — |
+
+✅ = route déjà écrite sur `main`.
 
 En cas d'erreur, les vues affichent le `message` de la réponse (422 de
 validation : `{ message, errors }`).

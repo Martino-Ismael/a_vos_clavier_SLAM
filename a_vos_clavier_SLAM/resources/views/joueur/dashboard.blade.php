@@ -4,7 +4,7 @@
 
 @section('content')
     {{--
-        Routes 7 et 8 : JoueurController::dashboard() → view('joueur.dashboard').
+        Routes 7 et 8 : PlayerController::dashboard() → view('joueur.dashboard').
         Le joueur connecté gère son profil et son équipe.
         Rempli par resources/js/joueur/dashboard.js.
     --}}

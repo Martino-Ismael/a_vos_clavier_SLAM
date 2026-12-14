@@ -175,16 +175,6 @@ const ROUTES = [
     })],
 
     // Route 11 : scores et classement (admin)
-    ['PUT', '/api/admin/matchs/:match/score', (d, { match }, { equipe_id, score }) => {
-        const m = trouver(d.matchs, match, 'Match introuvable.');
-        entierPositif(score, 'score', 'Le score doit être un nombre entier positif.');
-        const participant = m.equipes.find((p) => p.equipe_id === equipe_id);
-        if (!participant) {
-            throw new ErreurApi('Cette équipe ne joue pas ce match.', 422);
-        }
-        participant.score = score;
-        return matchPublic(d, m);
-    }],
     ['DELETE', '/api/admin/matchs/:match/score', (d, { match }) => {
         const m = trouver(d.matchs, match, 'Match introuvable.');
         m.equipes.forEach((p) => { p.score = 0; });
@@ -197,7 +187,7 @@ const ROUTES = [
         return equipeAvecJoueurs(d, e);
     }],
 
-    // Route 12 : tournoi, rounds et matchs (admin)
+    // Route 12 : paramètres du tournoi (admin)
     ['GET', '/api/admin/tournoi', (d) => d.tournoi],
     ['PUT', '/api/admin/tournoi', (d, _, { nom, date_debut, date_fin, actif }) => {
         exiger(nom?.trim(), 'nom', 'Le nom du tournoi est obligatoire.');
@@ -207,49 +197,73 @@ const ROUTES = [
         Object.assign(d.tournoi, { nom: nom.trim(), date_debut: date_debut || null, date_fin: date_fin || null, actif: Boolean(actif) });
         return d.tournoi;
     }],
-    ['POST', '/api/admin/rounds', (d, _, { numero_round }) => {
-        entierPositif(numero_round, 'numero_round', 'Le numéro de round doit être un nombre entier positif.');
-        if (d.rounds.some((r) => r.numero_round === numero_round)) {
-            throw new ErreurApi(`Le round ${numero_round} existe déjà.`, 422);
-        }
-        const round = { id: nouvelId('round'), numero_round };
-        d.rounds.push(round);
-        return { ...round, matchs: [] };
-    }],
-    ['DELETE', '/api/admin/rounds/:round', (d, { round }) => {
-        trouver(d.rounds, round, 'Round introuvable.');
-        d.rounds = d.rounds.filter((r) => r.id !== round);
-        d.matchs = d.matchs.filter((m) => m.round_id !== round);
-        return { message: 'Round supprimé.' };
-    }],
-    ['POST', '/api/admin/rounds/:round/matchs', (d, { round }, { numero_match, equipes }) => {
-        trouver(d.rounds, round, 'Round introuvable.');
-        if (d.matchs.some((m) => m.round_id === round && m.numero_match === numero_match)) {
-            throw new ErreurApi(`Le match ${numero_match} existe déjà dans ce round.`, 422);
-        }
-        if (!Array.isArray(equipes) || equipes.length !== 2 || equipes.some((id) => !d.equipes.some((e) => e.id === id))) {
-            throw new ErreurApi('Choisir deux équipes du tournoi.', 422);
-        }
-        if (equipes[0] === equipes[1]) {
-            throw new ErreurApi('Une équipe ne peut pas jouer contre elle-même.', 422);
-        }
-        const match = { id: nouvelId('match'), round_id: round, numero_match, equipes: equipes.map((id) => ({ equipe_id: id, score: 0 })) };
-        d.matchs.push(match);
-        return matchPublic(d, match);
-    }],
-    ['DELETE', '/api/admin/matchs/:match', (d, { match }) => {
-        trouver(d.matchs, match, 'Match introuvable.');
-        d.matchs = d.matchs.filter((m) => m.id !== match);
-        return { message: 'Match supprimé.' };
-    }],
 
-    // Route 13 : le jeu du tournoi (admin)
-    ['GET', '/api/admin/jeu', (d) => d.jeu],
-    ['PUT', '/api/admin/jeu', (d, _, { titre, url_image }) => {
+    // Cahier C.6 : jeux (GameController ; écriture réservée aux administrateurs)
+    ['GET', '/api/jeux', (d) => [d.jeu]],
+    ['GET', '/api/jeux/:jeu', (d, { jeu }) => trouver([d.jeu], jeu, 'Jeu introuvable.')],
+    ['PUT', '/api/jeux/:jeu', (d, { jeu }, { titre, url_image }) => {
+        trouver([d.jeu], jeu, 'Jeu introuvable.');
         exiger(titre?.trim(), 'titre', 'Le titre du jeu est obligatoire.');
         exiger(url_image?.trim(), 'url_image', "L'URL de l'image du jeu est obligatoire.");
         Object.assign(d.jeu, { titre: titre.trim(), url_image: url_image.trim() });
         return d.jeu;
+    }],
+
+    // Cahier C.7 : rounds et matchs (RoundController, MatchController ; écriture réservée aux administrateurs)
+    ['POST', '/api/tournois/:tournoi/rounds', (d, { tournoi }, { rounds }) => {
+        leTournoi(d, tournoi);
+        if (!Array.isArray(rounds) || rounds.length === 0) {
+            throw new ErreurApi('Indiquer au moins un round.', 422);
+        }
+        for (const { numero_round } of rounds) {
+            entierPositif(numero_round, 'numero_round', 'Le numéro de round doit être un nombre entier positif.');
+            if (d.rounds.some((r) => r.numero_round === numero_round)) {
+                throw new ErreurApi(`Le round ${numero_round} existe déjà.`, 422);
+            }
+        }
+        rounds.forEach(({ id, numero_round }) => d.rounds.push({ id: id ?? nouvelId('round'), numero_round }));
+        return { ...d.tournoi, rounds: d.rounds };
+    }],
+    ['DELETE', '/api/tournois/:tournoi/rounds/:round', (d, { tournoi, round }) => {
+        leTournoi(d, tournoi);
+        trouver(d.rounds, round, 'Round introuvable.');
+        d.rounds = d.rounds.filter((r) => r.id !== round);
+        d.matchs = d.matchs.filter((m) => m.round_id !== round);
+        return { ...d.tournoi, rounds: d.rounds };
+    }],
+    ['POST', '/api/rounds/:round/matchs', (d, { round }, { id, numero_match, equipes }) => {
+        trouver(d.rounds, round, 'Round introuvable.');
+        if (d.matchs.some((m) => m.round_id === round && m.numero_match === numero_match)) {
+            throw new ErreurApi(`Le match ${numero_match} existe déjà dans ce round.`, 422);
+        }
+        if (!Array.isArray(equipes) || equipes.length < 2 || equipes.some((e) => !d.equipes.some((x) => x.id === e))) {
+            throw new ErreurApi('Choisir deux équipes du tournoi.', 422);
+        }
+        if (new Set(equipes).size !== equipes.length) {
+            throw new ErreurApi('Une équipe ne peut pas jouer contre elle-même.', 422);
+        }
+        d.matchs.push({ id: id ?? nouvelId('match'), round_id: round, numero_match, equipes: equipes.map((e) => ({ equipe_id: e, score: 0 })) });
+        return roundsPublics(d).find((r) => r.id === round);
+    }],
+    ['DELETE', '/api/rounds/:round/matchs/:match', (d, { round, match }) => {
+        const m = trouver(d.matchs, match, 'Match introuvable.');
+        if (m.round_id !== round) {
+            throw new ErreurApi('Match introuvable.', 404);
+        }
+        d.matchs = d.matchs.filter((x) => x !== m);
+        return roundsPublics(d).find((r) => r.id === round);
+    }],
+    // « Update match points » : le score d'une équipe dans un match
+    ['PUT', '/api/tournois/:tournoi/matchs/:match/score', (d, { tournoi, match }, { equipe_id, score }) => {
+        leTournoi(d, tournoi);
+        const m = trouver(d.matchs, match, 'Match introuvable.');
+        entierPositif(score, 'score', 'Le score doit être un nombre entier positif.');
+        const participant = m.equipes.find((p) => p.equipe_id === equipe_id);
+        if (!participant) {
+            throw new ErreurApi('Cette équipe ne joue pas ce match.', 422);
+        }
+        participant.score = score;
+        return { message: 'Le score a été mis à jour.' };
     }],
 ];
 
@@ -346,6 +360,14 @@ function nouveauJoueur(equipeId, userId, tagname) {
     return { id: nouvelId('joueur'), equipe_id: equipeId, user_id: userId, tagname: tagname.trim(), url_avatar: null };
 }
 
+// Un seul tournoi : tout autre identifiant répond 404
+function leTournoi(d, id) {
+    if (id !== d.tournoi.id) {
+        throw new ErreurApi('Tournoi introuvable.', 404);
+    }
+    return d.tournoi;
+}
+
 function trouver(liste, id, message) {
     const element = liste.find((x) => x.id === id);
     if (!element) {
@@ -379,7 +401,7 @@ function correspondre(motif, chemin) {
 // Stockage dans le navigateur
 // ---------------------------------------------------------------------------
 
-const CLE = 'acc-donnees-fictives-v2';
+const CLE = 'acc-donnees-fictives-v3';
 let memoire = null;
 
 function lire() {

@@ -1,9 +1,15 @@
-// Administration, section « Tournoi et jeu » (routes 12 et 13) :
+// Administration, section « Tournoi et jeu » (route 12 et cahier C.6) :
 // les paramètres du tournoi et le jeu vidéo du tournoi (une seule fiche chacun).
 
 import * as api from '../api';
 import { el } from '../dom';
 import { champ, classeBouton, classeCarte, executer } from '../formulaires';
+
+// Les dates peuvent arriver au format français (31/12/2026) : le champ date veut 2026-12-31
+export function versDateIso(date) {
+    const francaise = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(date ?? '');
+    return francaise ? `${francaise[3]}-${francaise[2]}-${francaise[1]}` : (date ?? '');
+}
 
 export function sectionParametres({ tournoi, jeu }, { agir, message }) {
     const formulaireTournoi = el('form', {
@@ -27,8 +33,8 @@ export function sectionParametres({ tournoi, jeu }, { agir, message }) {
     },
         champ('Nom du tournoi', { name: 'nom', value: tournoi.nom, required: true, maxlength: 255 }),
         el('div', { class: 'grid gap-4 sm:grid-cols-2' },
-            champ('Date de début', { name: 'date_debut', type: 'date', value: tournoi.date_debut ?? '' }),
-            champ('Date de fin', { name: 'date_fin', type: 'date', value: tournoi.date_fin ?? '' }),
+            champ('Date de début', { name: 'date_debut', type: 'date', value: versDateIso(tournoi.date_debut) }),
+            champ('Date de fin', { name: 'date_fin', type: 'date', value: versDateIso(tournoi.date_fin) }),
         ),
         el('label', { class: 'flex items-center gap-2 text-sm' },
             el('input', { type: 'checkbox', name: 'actif', checked: tournoi.actif, class: 'h-4 w-4 accent-green-500' }),
@@ -43,7 +49,7 @@ export function sectionParametres({ tournoi, jeu }, { agir, message }) {
         onSubmit: (e) => {
             e.preventDefault();
             const d = Object.fromEntries(new FormData(e.target));
-            agir(e.submitter, () => api.modifierJeu(d), `Jeu « ${d.titre.trim()} » enregistré.`);
+            agir(e.submitter, () => api.modifierJeu(jeu.id, d), `Jeu « ${d.titre.trim()} » enregistré.`);
         },
     },
         champ('Titre du jeu', { name: 'titre', id: 'champ-titre-jeu', value: jeu.titre, required: true, maxlength: 255 }),

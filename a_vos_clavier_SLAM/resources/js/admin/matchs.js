@@ -15,7 +15,7 @@ export function titreRound(numero, nombreDeRounds) {
 
 const classeScore = 'w-20 rounded-md border border-green-500/60 bg-black px-2 py-1 text-right tabular-nums focus:border-green-400 focus:outline-none';
 
-function ligneMatch(match, agir) {
+function ligneMatch(tournoi, round, match, agir) {
     // Saisie des scores : une case par équipe, enregistrées ensemble
     const formulaireScores = match.equipes.length === 0
         ? el('p', { class: 'text-sm text-slate-500' }, 'Équipes à déterminer')
@@ -29,7 +29,7 @@ function ligneMatch(match, agir) {
                     for (const participant of match.equipes) {
                         const score = Number(d.get(`score-${participant.id}`));
                         if (score !== participant.score) {
-                            await api.mettreAJourScore(match.id, participant.id, score);
+                            await api.mettreAJourScore(tournoi.id, match.id, participant.id, score);
                         }
                     }
                 }, `Score du match ${match.numero_match} enregistré.`);
@@ -67,7 +67,7 @@ function ligneMatch(match, agir) {
                     type: 'button', class: classeBoutonDanger, 'data-supprimer-match': match.id,
                     onClick: (e) => {
                         if (confirm(`Supprimer le match ${match.numero_match} de ce round ?`)) {
-                            agir(e.currentTarget, () => api.supprimerMatch(match.id), `Match ${match.numero_match} supprimé.`);
+                            agir(e.currentTarget, () => api.supprimerMatch(round.id, match.id), `Match ${match.numero_match} supprimé.`);
                         }
                     },
                 }, 'Supprimer'),
@@ -101,7 +101,7 @@ function formulaireNouveauMatch(round, equipes, agir) {
     );
 }
 
-export function sectionMatchs({ rounds, equipes }, { agir }) {
+export function sectionMatchs({ tournoi, rounds, equipes }, { agir }) {
     const numeroSuivant = Math.max(0, ...rounds.map((r) => r.numero_round)) + 1;
     // Seules les équipes inscrites (validées) jouent des matchs
     const inscrites = equipes.filter((e) => e.inscription === 'validee');
@@ -111,7 +111,7 @@ export function sectionMatchs({ rounds, equipes }, { agir }) {
             el('h2', { class: 'text-xl font-semibold' }, 'Rounds, matchs et scores'),
             el('button', {
                 type: 'button', class: classeBouton, 'data-ajouter-round': '',
-                onClick: (e) => agir(e.currentTarget, () => api.creerRound(numeroSuivant), `Round ${numeroSuivant} créé.`),
+                onClick: (e) => agir(e.currentTarget, () => api.creerRound(tournoi.id, numeroSuivant), `Round ${numeroSuivant} créé.`),
             }, `Ajouter le round ${numeroSuivant}`),
         ),
         rounds.length === 0
@@ -124,14 +124,14 @@ export function sectionMatchs({ rounds, equipes }, { agir }) {
                             type: 'button', class: classeBoutonDanger,
                             onClick: (e) => {
                                 if (confirm(`Supprimer le round ${round.numero_round} et tous ses matchs ?`)) {
-                                    agir(e.currentTarget, () => api.supprimerRound(round.id), `Round ${round.numero_round} supprimé.`);
+                                    agir(e.currentTarget, () => api.supprimerRound(tournoi.id, round.id), `Round ${round.numero_round} supprimé.`);
                                 }
                             },
                         }, 'Supprimer le round'),
                     ),
                     round.matchs.length === 0
                         ? el('p', { class: 'text-sm text-slate-500' }, 'Aucun match.')
-                        : el('ul', { class: 'space-y-2' }, round.matchs.map((m) => ligneMatch(m, agir))),
+                        : el('ul', { class: 'space-y-2' }, round.matchs.map((m) => ligneMatch(tournoi, round, m, agir))),
                     formulaireNouveauMatch(round, inscrites, agir),
                 ),
             ),

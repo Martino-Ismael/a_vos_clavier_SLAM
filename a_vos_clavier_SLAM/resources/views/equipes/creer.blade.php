@@ -4,7 +4,7 @@
 
 @section('content')
     {{--
-        Route 6 : EquipeController::create() → view('equipes.creer').
+        Route 6 : TeamController::create() → view('equipes.creer').
         Réservée à une personne connectée sans équipe (EquipePolicy::create).
         Remplie par resources/js/joueur/equipe-creer.js.
     --}}

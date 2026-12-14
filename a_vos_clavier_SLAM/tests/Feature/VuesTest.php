@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\EquipeController;
-use App\Http\Controllers\JoueurController;
-use App\Http\Controllers\TournoiController;
+use App\Http\Controllers\PlayerController;
+use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TournamentController;
+use App\Http\Controllers\UserController;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,8 +19,8 @@ use Tests\TestCase;
  *  - les tests « vue » affichent directement les vues Blade : ils marchent
  *    déjà, même sans contrôleurs ;
  *  - les tests « page » passent par les routes de routes/web.php : ils sont
- *    ignorés (skipped) tant que le contrôleur de la page n'existe pas, et
- *    s'activent tout seuls dès qu'il est écrit.
+ *    ignorés (skipped) tant que la méthode du contrôleur qui affiche la page
+ *    n'existe pas, et s'activent tout seuls dès qu'elle est écrite.
  */
 class VuesTest extends TestCase
 {
@@ -42,10 +42,10 @@ class VuesTest extends TestCase
         return $admin;
     }
 
-    private function exigerControleur(string $classe): void
+    private function exigerPage(string $classe, string $methode): void
     {
-        if (! class_exists($classe)) {
-            $this->markTestSkipped(class_basename($classe)." n'existe pas encore : ce test s'activera quand il sera écrit.");
+        if (! method_exists($classe, $methode)) {
+            $this->markTestSkipped(class_basename($classe)."::{$methode}() n'existe pas encore : ce test s'activera quand elle sera écrite.");
         }
     }
 
@@ -123,11 +123,12 @@ class VuesTest extends TestCase
             ->assertSee(route('admin.dashboard').'#matchs', false);
     }
 
-    // ---------- Pages (routes de routes/web.php, actives quand les contrôleurs existent) ----------
+    // ---------- Pages (routes de routes/web.php, actives quand la méthode du contrôleur existe) ----------
 
     public function test_les_pages_des_scores_et_du_bracket_sont_publiques(): void
     {
-        $this->exigerControleur(TournoiController::class);
+        $this->exigerPage(TournamentController::class, 'scoresTournoi');
+        $this->exigerPage(TournamentController::class, 'bracket');
 
         $this->get(route('scores.tournoi'))->assertOk()->assertSee('data-vue="scores"', false);
         $this->get(route('bracket'))->assertOk()->assertSee('data-vue="bracket"', false);
@@ -135,7 +136,7 @@ class VuesTest extends TestCase
 
     public function test_la_page_admin_est_reservee_aux_administrateurs(): void
     {
-        $this->exigerControleur(AdminController::class);
+        $this->exigerPage(UserController::class, 'dashboard');
 
         $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
         $this->actingAs(User::factory()->create())->get(route('admin.dashboard'))->assertForbidden();
@@ -147,7 +148,7 @@ class VuesTest extends TestCase
 
     public function test_le_dashboard_joueur_demande_une_connexion(): void
     {
-        $this->exigerControleur(JoueurController::class);
+        $this->exigerPage(PlayerController::class, 'dashboard');
 
         $this->get(route('dashboard'))->assertRedirect(route('login'));
         $this->actingAs(User::factory()->create())
@@ -158,7 +159,7 @@ class VuesTest extends TestCase
 
     public function test_la_creation_d_equipe_demande_une_connexion(): void
     {
-        $this->exigerControleur(EquipeController::class);
+        $this->exigerPage(TeamController::class, 'create');
 
         $this->get(route('equipes.create'))->assertRedirect(route('login'));
     }

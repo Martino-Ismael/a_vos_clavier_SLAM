@@ -30,6 +30,13 @@ const ROUTES = {
     membre: (equipe, user) => `/api/equipes/${equipe}/membres/${user}`,
     inscription: (equipe) => `/api/equipes/${equipe}/inscription`,
     profil: '/api/profil',
+    // Cahier des charges C.6 et C.7 (GameController, RoundController, MatchController)
+    jeu: (jeu) => `/api/jeux/${jeu}`,
+    rounds: (tournoi) => `/api/tournois/${tournoi}/rounds`,
+    round: (tournoi, round) => `/api/tournois/${tournoi}/rounds/${round}`,
+    matchs: (round) => `/api/rounds/${round}/matchs`,
+    match: (round, match) => `/api/rounds/${round}/matchs/${match}`,
+    score: (tournoi, match) => `/api/tournois/${tournoi}/matchs/${match}/score`,
     admin: {
         equipes: '/api/admin/equipes',
         equipe: (equipe) => `/api/admin/equipes/${equipe}`,
@@ -38,13 +45,21 @@ const ROUTES = {
         score: (match) => `/api/admin/matchs/${match}/score`,
         classement: (equipe) => `/api/admin/classement/${equipe}`,
         tournoi: '/api/admin/tournoi',
-        rounds: '/api/admin/rounds',
-        round: (round) => `/api/admin/rounds/${round}`,
-        matchsDuRound: (round) => `/api/admin/rounds/${round}/matchs`,
-        match: (match) => `/api/admin/matchs/${match}`,
-        jeu: '/api/admin/jeu',
     },
 };
+
+// Les contrôleurs demandent l'identifiant (UUID) des rounds et des matchs à créer.
+// crypto.randomUUID n'existe que sur https ou localhost : sinon, on le fabrique.
+export function nouvelUuid() {
+    if (globalThis.crypto?.randomUUID) {
+        return globalThis.crypto.randomUUID();
+    }
+    const octets = globalThis.crypto.getRandomValues(new Uint8Array(16));
+    octets[6] = (octets[6] & 0x0f) | 0x40; // version 4
+    octets[8] = (octets[8] & 0x3f) | 0x80; // variante
+    const hexa = [...octets].map((o) => o.toString(16).padStart(2, '0')).join('');
+    return `${hexa.slice(0, 8)}-${hexa.slice(8, 12)}-${hexa.slice(12, 16)}-${hexa.slice(16, 20)}-${hexa.slice(20)}`;
+}
 
 // ---------------------------------------------------------------------------
 // Consultation libre (routes 4, 5 et 6)
@@ -72,9 +87,10 @@ export const retirerMembre = (equipeId, userId) => requete('DELETE', ROUTES.memb
 // ---------------------------------------------------------------------------
 
 export async function chargerAdministration() {
-    const [tournoi, jeu, equipes, utilisateurs, { rounds }] = await Promise.all([
-        requete('GET', ROUTES.admin.tournoi),
-        requete('GET', ROUTES.admin.jeu),
+    const tournoi = await requete('GET', ROUTES.admin.tournoi);
+
+    const [jeu, equipes, utilisateurs, { rounds }] = await Promise.all([
+        requete('GET', ROUTES.jeu(tournoi.jeu_id)),
         requete('GET', ROUTES.admin.equipes),
         requete('GET', ROUTES.admin.utilisateurs),
         requete('GET', ROUTES.scores),
@@ -84,20 +100,21 @@ export async function chargerAdministration() {
 }
 
 export const modifierTournoi = ({ nom, date_debut, date_fin, actif }) => requete('PUT', ROUTES.admin.tournoi, { nom, date_debut, date_fin, actif });
-export const modifierJeu = ({ titre, url_image }) => requete('PUT', ROUTES.admin.jeu, { titre, url_image });
+export const modifierJeu = (jeuId, { titre, url_image }) => requete('PUT', ROUTES.jeu(jeuId), { titre, url_image });
 
 export const renommerEquipe = (equipeId, nom) => requete('PUT', ROUTES.admin.equipe(equipeId), { nom });
 export const supprimerEquipe = (equipeId) => requete('DELETE', ROUTES.admin.equipe(equipeId));
 // inscription : 'validee' ou 'refusee'
 export const deciderInscription = (equipeId, inscription) => requete('PATCH', ROUTES.admin.inscription(equipeId), { inscription });
 
-export const creerRound = (numeroRound) => requete('POST', ROUTES.admin.rounds, { numero_round: numeroRound });
-export const supprimerRound = (roundId) => requete('DELETE', ROUTES.admin.round(roundId));
-export const creerMatch = (roundId, numeroMatch, equipeIds) => requete('POST', ROUTES.admin.matchsDuRound(roundId), { numero_match: numeroMatch, equipes: equipeIds });
-export const supprimerMatch = (matchId) => requete('DELETE', ROUTES.admin.match(matchId));
+// « Create rounds in a tournament » : un tableau de rounds, chacun avec son id
+export const creerRound = (tournoiId, numeroRound) => requete('POST', ROUTES.rounds(tournoiId), { rounds: [{ id: nouvelUuid(), numero_round: numeroRound }] });
+export const supprimerRound = (tournoiId, roundId) => requete('DELETE', ROUTES.round(tournoiId, roundId));
+export const creerMatch = (roundId, numeroMatch, equipeIds) => requete('POST', ROUTES.matchs(roundId), { id: nouvelUuid(), numero_match: numeroMatch, equipes: equipeIds });
+export const supprimerMatch = (roundId, matchId) => requete('DELETE', ROUTES.match(roundId, matchId));
 
 // « Update match points » du cahier des charges : le score d'UNE équipe dans un match
-export const mettreAJourScore = (matchId, equipeId, score) => requete('PUT', ROUTES.admin.score(matchId), { equipe_id: equipeId, score });
+export const mettreAJourScore = (tournoiId, matchId, equipeId, score) => requete('PUT', ROUTES.score(tournoiId, matchId), { equipe_id: equipeId, score });
 export const remettreScoreAZero = (matchId) => requete('DELETE', ROUTES.admin.score(matchId));
 export const corrigerPoints = (equipeId, points) => requete('PUT', ROUTES.admin.classement(equipeId), { points_tournoi: points });
 

@@ -84,6 +84,7 @@ export function creerDonneesFictives() {
         jeu: { id: 'jeu-1', titre: 'Counter-Strike 2', url_image: '' },
         tournoi: {
             id: 'tournoi-1',
+            jeu_id: 'jeu-1',
             nom: 'Tournoi Counter-Strike 2',
             date_debut: '2026-04-07',
             date_fin: '2026-04-07',

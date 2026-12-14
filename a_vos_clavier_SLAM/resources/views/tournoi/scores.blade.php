@@ -4,7 +4,7 @@
 
 @section('content')
     {{--
-        Une seule vue pour les trois pages de la route 4 (TournoiController) :
+        Une seule vue pour les trois pages de la route 4 (TournamentController) :
           scoresTournoi()       → view('tournoi.scores')
           scoresRound($round)   → view('tournoi.scores', ['round' => $round])
           scoresMatch($match)   → view('tournoi.scores', ['match' => $match])

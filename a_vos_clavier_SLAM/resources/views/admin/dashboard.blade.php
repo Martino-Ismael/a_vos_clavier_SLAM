@@ -4,7 +4,7 @@
 
 @section('content')
     {{--
-        Route 12 : AdminController::dashboard() → view('admin.dashboard').
+        Route 12 : UserController::dashboard() → view('admin.dashboard').
         Une seule page pour tout ce que gère l'administrateur (routes 9 à 13),
         remplie par resources/js/admin/dashboard.js.
     --}}
