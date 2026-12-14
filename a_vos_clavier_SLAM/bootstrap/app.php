@@ -26,6 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
+
+        // Une personne déjà connectée qui ouvre /login ou /register retourne à
+        // l'accueil (sinon Laravel l'envoie sur la route nommée « dashboard »)
+        $middleware->redirectUsersTo('/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
