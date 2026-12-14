@@ -28,10 +28,16 @@
                     ACC Tournament
                 </a>
 
+                <a href="{{ route('scores') }}" class="hover:text-green-400">Tournoi</a>
+                <a href="{{ route('bracket') }}" class="hover:text-green-400">Bracket</a>
+
                 {{-- À brancher quand ces pages existeront --}}
-                <a href="#" class="hover:text-green-400">Tournoi</a>
                 <a href="#" class="hover:text-green-400">Leaderboard</a>
                 <a href="#" class="hover:text-green-400">Planning</a>
+
+                @role('administrateur')
+                    <a href="{{ route('gestion.tournoi') }}" class="hover:text-green-400">Gestion</a>
+                @endrole
             </nav>
 
             <div class="flex items-center gap-4 text-sm">

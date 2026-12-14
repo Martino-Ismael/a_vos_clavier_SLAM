@@ -12,6 +12,18 @@ Route::middleware('guest')->group(function () {
     Route::view('/register', 'auth.register')->name('register');
 });
 
+// Vues du tournoi : consultation libre. Les données sont chargées en JavaScript
+// depuis l'API (resources/js/tournoi/api.js).
+Route::view('/scores', 'tournoi.scores')->name('scores');
+Route::view('/bracket', 'tournoi.bracket')->name('bracket');
+
+// Vues de gestion : administrateurs seulement (l'API protège aussi chaque écriture)
+Route::middleware(['auth', 'permission:gerer-donnees'])->prefix('gestion')->name('gestion.')->group(function () {
+    Route::view('/tournoi', 'gestion.tournoi')->name('tournoi');
+    Route::view('/equipes', 'gestion.equipes')->name('equipes');
+    Route::view('/equipes/nouvelle', 'gestion.equipe-creer')->name('equipes.creer');
+});
+
 /*
 |--------------------------------------------------------------------------
 | API
