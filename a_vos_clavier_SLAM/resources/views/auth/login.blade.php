@@ -11,7 +11,7 @@
             method, action et @csrf ne servent que si le JavaScript n'est pas chargé :
             le mot de passe ne part alors jamais dans l'URL.
         --}}
-        <form method="POST" action="/api/login" data-api="/api/login" data-redirect="{{ route('accueil') }}"
+        <form method="POST" action="/api/login" data-api="/api/login" data-redirect="{{ url('/') }}"
               data-message-refus="E-mail ou mot de passe incorrect." class="flex flex-col gap-4">
             @csrf
 
