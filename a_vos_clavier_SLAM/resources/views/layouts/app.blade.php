@@ -18,7 +18,7 @@
         {{-- Bandeau commun à toutes les pages (maquette ACC) --}}
         <header class="flex items-center justify-between px-6 py-4">
             <nav class="flex items-center gap-8 text-sm">
-                <a href="{{ route('accueil') }}" class="flex items-center gap-2 font-medium text-green-500">
+                <a href="{{ url('/') }}" class="flex items-center gap-2 font-medium text-green-500">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/>
                         <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
@@ -28,10 +28,20 @@
                     ACC Tournament
                 </a>
 
+                <a href="{{ route('scores.tournoi') }}" class="hover:text-green-400">Tournoi</a>
+                <a href="{{ route('bracket') }}" class="hover:text-green-400">Bracket</a>
+
                 {{-- À brancher quand ces pages existeront --}}
-                <a href="#" class="hover:text-green-400">Tournoi</a>
                 <a href="#" class="hover:text-green-400">Leaderboard</a>
                 <a href="#" class="hover:text-green-400">Planning</a>
+
+                @auth
+                    <a href="{{ route('dashboard') }}" class="hover:text-green-400">Mon équipe</a>
+                @endauth
+
+                @role('administrateur')
+                    <a href="{{ route('admin.dashboard') }}" class="hover:text-green-400">Administration</a>
+                @endrole
             </nav>
 
             <div class="flex items-center gap-4 text-sm">

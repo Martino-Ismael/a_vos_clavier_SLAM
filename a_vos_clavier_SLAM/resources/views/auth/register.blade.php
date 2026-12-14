@@ -7,7 +7,7 @@
         <h1 class="mb-6 text-3xl font-bold">Inscription</h1>
 
         {{-- Envoyé en JSON à l'API (POST /api/register) par resources/js/auth.js --}}
-        <form method="POST" action="/api/register" data-api="/api/register" data-redirect="{{ route('accueil') }}"
+        <form method="POST" action="/api/register" data-api="/api/register" data-redirect="{{ url('/') }}"
               class="flex flex-col gap-4">
             @csrf
 
