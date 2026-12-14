@@ -1,9 +1,10 @@
-// Vue « Bracket en direct » : un arbre d'élimination directe, une colonne par round.
+// Vue « Bracket en direct » (route 5) : un arbre d'élimination directe, une colonne par round.
 
+import { chargerBracket, MODE_FICTIF } from '../api';
 import { avatarEquipe, el, remplacerContenu } from '../dom';
-import { chargerTout, MODE_FICTIF } from './api';
-import { bandeauDonneesFictives, demarrerVueEnDirect, enTeteTournoi, equipeEnTete, nomDuRound } from './commun';
+import { bandeauDonneesFictives, demarrerVueEnDirect, enTeteTournoi, equipeEnTete, nomDuRound, PAGES } from './commun';
 
+// Un match du bracket ; un clic ouvre la page du match
 export function carteMatch(match) {
     const enTete = equipeEnTete(match);
 
@@ -24,7 +25,11 @@ export function carteMatch(match) {
             el('div', { class: 'px-3 py-2 text-slate-500' }, 'À déterminer'),
         ];
 
-    return el('div', { class: 'w-64 divide-y divide-white/5 rounded-lg bg-slate-800', 'data-match': match.id }, lignes);
+    return el('a', {
+        href: PAGES.match(match.id),
+        class: 'block w-64 divide-y divide-white/5 rounded-lg bg-slate-800 transition hover:ring-1 hover:ring-green-500/60',
+        'data-match': match.id,
+    }, lignes);
 }
 
 // Équipes qui ne jouent pas le premier round (exemptées) : 12 équipes → 4 exemptées
@@ -64,5 +69,5 @@ export function afficherBracket(conteneur, donnees, derniereMiseAJour) {
 
 const conteneur = document.querySelector('[data-vue="bracket"]');
 if (conteneur) {
-    demarrerVueEnDirect(conteneur, chargerTout, (donnees, date) => afficherBracket(conteneur, donnees, date));
+    demarrerVueEnDirect(conteneur, chargerBracket, (donnees, date) => afficherBracket(conteneur, donnees, date));
 }

@@ -33,7 +33,7 @@ export async function requete(methode, url, donnees = undefined) {
     if (!reponse.ok) {
         const messages = {
             401: 'Vous devez être connecté.',
-            403: 'Action réservée aux administrateurs.',
+            403: "Vous n'avez pas le droit de faire cette action.",
             404: 'Élément introuvable.',
             419: 'Votre session a expiré. Rechargez la page.',
         };

@@ -1,6 +1,6 @@
-// Données fictives, en attendant l'API du tournoi.
-// Mêmes tournoi et équipes que les seeders de Lauryne (TournoiSeeder, EquipeSeeder) ;
-// joueurs, rounds, matchs et scores sont inventés.
+// Données fictives, en attendant les contrôleurs de l'API.
+// Même tournoi et mêmes équipes que les seeders de Lauryne (TournoiSeeder,
+// EquipeSeeder, UserSeeder) ; joueurs, comptes, rounds, matchs et scores sont inventés.
 
 const EQUIPES = [
     "Lycée Aliénor d'Aquitaine",
@@ -17,12 +17,19 @@ const EQUIPES = [
     'MGT E-SPORT',
 ];
 
-const TAGNAMES = [
-    'Kestrel', 'NovaByte', 'Rafale', 'Mistral', 'Orion',
-    'Pixelfox', 'Tempête', 'Zéphyr', 'Corsaire', 'Falcon',
-    'Sentinelle', 'Bastion', 'Viper', 'Écho', 'Harfang',
-    'Lynx', 'Sirocco', 'Albatros',
+// [tagname, nom du compte]
+const JOUEURS = [
+    ['Kestrel', 'Inès Moreau'], ['NovaByte', 'Lucas Bernard'], ['Rafale', 'Chloé Petit'],
+    ['Mistral', 'Hugo Robert'], ['Orion', 'Léa Richard'], ['Pixelfox', 'Nathan Durand'],
+    ['Tempête', 'Manon Dubois'], ['Zéphyr', 'Enzo Laurent'], ['Corsaire', 'Camille Simon'],
+    ['Falcon', 'Théo Michel'], ['Sentinelle', 'Sarah Lefebvre'], ['Bastion', 'Louis Leroy'],
+    ['Viper', 'Jade Roux'], ['Écho', 'Gabriel David'], ['Harfang', 'Zoé Bertrand'],
 ];
+
+// Comptes inscrits qui n'ont pas encore d'équipe
+const SANS_EQUIPE = ['Maël Garnier', 'Lina Faure'];
+
+const email = (nom) => `${nom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '.')}@exemple.test`;
 
 export function creerDonneesFictives() {
     const equipes = EQUIPES.map((nom, i) => ({
@@ -30,17 +37,24 @@ export function creerDonneesFictives() {
         nom,
         url_image: '',
         points_tournoi: 0,
+        inscription: 'validee',
     }));
 
-    const joueurs = TAGNAMES.map((tagname, i) => ({ id: `joueur-${i + 1}`, tagname, url_avatar: null }));
+    const users = [
+        { id: 'user-1', name: 'Administrateur', email: 'admin@exemple.test', administrateur: true },
+        ...[...JOUEURS.map(([, nom]) => nom), ...SANS_EQUIPE].map((nom, i) => ({
+            id: `user-${i + 2}`, name: nom, email: email(nom), administrateur: false,
+        })),
+    ];
 
-    // 5 joueurs pour les 3 premières équipes ; les 3 derniers joueurs n'ont pas d'équipe
-    const equipeJoueur = [];
-    for (let e = 0; e < 3; e++) {
-        for (let j = 0; j < 5; j++) {
-            equipeJoueur.push({ equipe_id: equipes[e].id, joueur_id: joueurs[e * 5 + j].id });
-        }
-    }
+    // 5 joueurs dans chacune des 3 premières équipes
+    const joueurs = JOUEURS.map(([tagname], i) => ({
+        id: `joueur-${i + 1}`,
+        equipe_id: equipes[Math.floor(i / 5)].id,
+        user_id: `user-${i + 2}`,
+        tagname,
+        url_avatar: null,
+    }));
 
     // 12 équipes en élimination directe : 4 matchs au round 1 (8 équipes),
     // les équipes 9 à 12 sont exemptées et entrent en quarts de finale.
@@ -67,18 +81,17 @@ export function creerDonneesFictives() {
     }
 
     return {
-        jeux: [{ id: 'jeu-1', titre: 'Counter-Strike 2', url_image: '' }],
+        jeu: { id: 'jeu-1', titre: 'Counter-Strike 2', url_image: '' },
         tournoi: {
             id: 'tournoi-1',
             nom: 'Tournoi Counter-Strike 2',
-            jeu_id: 'jeu-1',
             date_debut: '2026-04-07',
             date_fin: '2026-04-07',
             actif: true,
         },
         equipes,
         joueurs,
-        equipe_joueur: equipeJoueur,
+        users,
         rounds,
         matchs,
     };

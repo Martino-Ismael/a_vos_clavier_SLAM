@@ -1,8 +1,8 @@
 import './auth';
 
-// Vues du tournoi : chaque module ne s'active que si sa vue est sur la page
+// Vues : chaque module ne s'active que si sa vue (data-vue="…") est sur la page
 import './tournoi/scores';
 import './tournoi/bracket';
-import './gestion/equipe-creer';
-import './gestion/equipes';
-import './gestion/tournoi';
+import './joueur/equipe-creer';
+import './joueur/dashboard';
+import './admin/dashboard';

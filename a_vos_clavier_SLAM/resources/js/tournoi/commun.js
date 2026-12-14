@@ -1,9 +1,18 @@
-// Éléments communs aux vues publiques du tournoi.
+// Éléments communs aux vues du tournoi.
 
+import { reinitialiserDonneesFictives, STATUTS_INSCRIPTION } from '../api';
 import { el, heure, remplacerContenu } from '../dom';
-import { reinitialiserDonneesFictives } from './api';
 
 export const INTERVALLE_RAFRAICHISSEMENT = 5000; // « en direct » : on redemande les données toutes les 5 s
+
+// Adresses des pages (routes/web.php : scores.tournoi, scores.round, scores.match, dashboard…)
+export const PAGES = {
+    scores: '/scores',
+    round: (id) => `/scores/rounds/${id}`,
+    match: (id) => `/scores/matchs/${id}`,
+    creerEquipe: '/equipes/creer',
+    dashboard: '/dashboard',
+};
 
 // Nom d'un round selon sa place : le dernier est la finale, l'avant-dernier les demies…
 export function nomDuRound(numero, nombreDeRounds) {
@@ -21,6 +30,19 @@ export function equipeEnTete(match) {
         return null;
     }
     return a.score > b.score ? a.id : b.id;
+}
+
+// Pastille de couleur avec l'état de l'inscription d'une équipe au tournoi
+export function badgeInscription(statut) {
+    const couleurs = {
+        non_inscrite: 'bg-slate-500/20 text-slate-300',
+        en_attente: 'bg-amber-500/15 text-amber-300',
+        validee: 'bg-green-500/15 text-green-400',
+        refusee: 'bg-red-500/15 text-red-400',
+    };
+    return el('span', { class: `whitespace-nowrap rounded-full px-3 py-1 text-xs ${couleurs[statut] ?? couleurs.non_inscrite}`, 'data-inscription': statut },
+        STATUTS_INSCRIPTION[statut] ?? statut,
+    );
 }
 
 export function enTeteTournoi(tournoi, derniereMiseAJour) {
@@ -73,14 +95,14 @@ export function demarrerVueEnDirect(conteneur, charger, afficher) {
 
 export function bandeauDonneesFictives(reinitialiser = null) {
     return el('div', { class: 'mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-300', 'data-donnees-fictives': '' },
-        el('span', {}, "Données fictives : l'API du tournoi n'est pas encore branchée (MODE_FICTIF dans resources/js/tournoi/api.js)."),
+        el('span', {}, "Données fictives : les contrôleurs de l'API ne sont pas encore écrits (MODE_FICTIF dans resources/js/api.js)."),
         reinitialiser
             ? el('button', { type: 'button', class: 'rounded-md border border-amber-500/40 px-3 py-1 hover:bg-amber-500/20', onClick: reinitialiser }, 'Réinitialiser les données fictives')
             : null,
     );
 }
 
-// Pour les pages de gestion : remet les données fictives de départ et recharge la page
+// Pour les pages où l'on modifie des données : remet les données fictives de départ et recharge la page
 export function reinitialiserEtRecharger() {
     if (confirm('Remettre les données fictives de départ ? Vos modifications de test seront perdues.')) {
         reinitialiserDonneesFictives();
