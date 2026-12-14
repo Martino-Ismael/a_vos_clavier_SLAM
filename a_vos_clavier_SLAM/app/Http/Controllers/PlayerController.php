@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\PlayerResource;
 use App\Models\Joueur;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,6 +18,14 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class PlayerController extends Controller
 {
+    /**
+     * Routes 7 et 8 : page du joueur connecté (son profil et son équipe).
+     */
+    public function dashboard(): View
+    {
+        return view('joueur.dashboard');
+    }
+
     /**
      * List players : la liste complète des joueurs.
      */

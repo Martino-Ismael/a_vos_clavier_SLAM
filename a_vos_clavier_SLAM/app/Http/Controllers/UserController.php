@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -17,6 +18,14 @@ use Illuminate\Validation\Rule;
  */
 class UserController extends Controller
 {
+    /**
+     * Route 12 : page d'administration du tournoi (permission gerer-donnees).
+     */
+    public function dashboard(): View
+    {
+        return view('admin.dashboard');
+    }
+
     /**
      * Get a user by id : les informations publiques d'un utilisateur
      * (404 s'il n'existe pas).
