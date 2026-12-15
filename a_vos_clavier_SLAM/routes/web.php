@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\CurrentUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\MatchController;
@@ -122,20 +121,31 @@ Route::prefix('api')->name('api.')->group(function () {
     //route 6 : liste des équipes, pour choisir celle à rejoindre (consultation libre)
     Route::get('/equipes', [TeamController::class, 'index'])->name('equipes.index');
 
+    //route 10 (cahier C.5) : gestion des joueurs (consultation libre)
+    Route::get('/joueurs', [PlayerController::class, 'listPlayers'])->name('joueurs.index');
+    Route::get('/joueurs/{player}', [PlayerController::class, 'getPlayer'])->name('joueurs.show');
+
     //route 13 (cahier C.6) : gestion des jeux (consultation libre)
-    Route::get('/jeux', [GameController::class, 'index'])->name('jeux.index');
-    Route::get('/jeux/{jeu}', [GameController::class, 'show'])->name('jeux.show');
+    Route::get('/jeux', [GameController::class, 'listGames'])->name('jeux.index');
+    Route::get('/jeux/{jeu}', [GameController::class, 'getGame'])->name('jeux.show');
 
     //routes 4 et 12 (cahier C.7) : rounds et matchs d'un tournoi (consultation libre)
-    Route::get('/tournois/{tournoi}/rounds', [RoundController::class, 'index'])->name('tournois.rounds.index');
-    Route::get('/tournois/{tournoi}/rounds/{round}', [RoundController::class, 'show'])->name('tournois.rounds.show');
-    Route::get('/tournois/{tournoi}/matchs', [MatchController::class, 'index'])->name('tournois.matchs.index');
-    Route::get('/tournois/{tournoi}/matchs/{match}', [MatchController::class, 'show'])->name('tournois.matchs.show');
+    Route::get('/tournois/{tournoi}/rounds', [RoundController::class, 'listRoundsForTournament'])->name('tournois.rounds.index');
+    Route::get('/tournois/{tournoi}/rounds/{round}', [RoundController::class, 'getRoundInTournament'])->name('tournois.rounds.show');
+    Route::get('/tournois/{tournoi}/matchs', [MatchController::class, 'listMatchesForTournament'])->name('tournois.matchs.index');
+    Route::get('/tournois/{tournoi}/matchs/{match}', [MatchController::class, 'getMatchInTournament'])->name('tournois.matchs.show');
 
     Route::middleware('auth')->group(function () {
-        //authentification : informations de la personne connectée (id, e-mail, nom),
+        //authentification (cahier C.1) : Get the current authenticated user (id, e-mail, nom),
         // 401 pour un visiteur (voir docs/authentification-api.md)
-        Route::get('/user', CurrentUserController::class)->name('user');
+        Route::get('/user', [AuthController::class, 'getCurrentUser'])->name('user');
+
+        //route 7 (cahier C.2) : gestion des utilisateurs. Chacun ne modifie que son
+        // propre compte, un administrateur tous (vérifié dans UserController).
+        // Get a user by id est ici, dans auth : il renvoie l'adresse e-mail.
+        Route::get('/users/{user}', [UserController::class, 'getUserById'])->name('users.show');
+        Route::put('/users/{user}', [UserController::class, 'updateUserDetails'])->name('users.update');
+        Route::put('/users/{user}/password', [UserController::class, 'updateUserPassword'])->name('users.password.update');
 
         //route 6 : créer une équipe (joueur sans équipe, EquipePolicy::create)
         Route::post('/equipes', [TeamController::class, 'store'])
@@ -151,9 +161,6 @@ Route::prefix('api')->name('api.')->group(function () {
         Route::post('/equipes/{equipe}/inscription', [TeamController::class, 'inscrire'])
             ->can('update', 'equipe')
             ->name('equipes.inscription.store');
-
-        //route 7 : modifier son profil (chacun ne modifie que le sien)
-        Route::put('/profil', [PlayerController::class, 'updateProfil'])->name('profil.update');
 
         //route 8 : gestion de son équipe (membre de CETTE équipe, EquipePolicy::update)
         Route::middleware('can:update,equipe')->group(function () {
@@ -212,26 +219,31 @@ Route::prefix('api')->name('api.')->group(function () {
 
         /*
         |----------------------------------------------------------------------
-        | Cahier des charges C.6 et C.7 : écritures (administrateurs)
+        | Cahier des charges C.5, C.6 et C.7 : écritures (administrateurs)
         |----------------------------------------------------------------------
         */
         Route::middleware('permission:gerer-donnees')->group(function () {
+            //route 10 (cahier C.5) : gestion des joueurs
+            Route::post('/joueurs', [PlayerController::class, 'createPlayer'])->name('joueurs.store');
+            Route::put('/joueurs/{player}', [PlayerController::class, 'updatePlayer'])->name('joueurs.update');
+            Route::delete('/joueurs/{player}', [PlayerController::class, 'deletePlayer'])->name('joueurs.destroy');
+
             //route 13 (cahier C.6) : gestion des jeux
-            Route::post('/jeux', [GameController::class, 'store'])->name('jeux.store');
-            Route::put('/jeux/{jeu}', [GameController::class, 'update'])->name('jeux.update');
-            Route::delete('/jeux/{jeu}', [GameController::class, 'destroy'])->name('jeux.destroy');
+            Route::post('/jeux', [GameController::class, 'createGame'])->name('jeux.store');
+            Route::put('/jeux/{jeu}', [GameController::class, 'updateGame'])->name('jeux.update');
+            Route::delete('/jeux/{jeu}', [GameController::class, 'deleteGame'])->name('jeux.destroy');
 
             //route 12 (cahier C.7) : rounds d'un tournoi
-            Route::post('/tournois/{tournoi}/rounds', [RoundController::class, 'store'])->name('tournois.rounds.store');
-            Route::delete('/tournois/{tournoi}/rounds/{round}', [RoundController::class, 'destroy'])->name('tournois.rounds.destroy');
+            Route::post('/tournois/{tournoi}/rounds', [RoundController::class, 'createRoundsInTournament'])->name('tournois.rounds.store');
+            Route::delete('/tournois/{tournoi}/rounds/{round}', [RoundController::class, 'deleteRoundInTournament'])->name('tournois.rounds.destroy');
 
             //route 12 (cahier C.7) : matchs d'un round (un match ou un lot de matchs)
-            Route::post('/rounds/{round}/matchs', [MatchController::class, 'store'])->name('rounds.matchs.store');
-            Route::post('/rounds/{round}/matchs/lot', [MatchController::class, 'storeMany'])->name('rounds.matchs.store-many');
-            Route::delete('/rounds/{round}/matchs/{match}', [MatchController::class, 'destroy'])->name('rounds.matchs.destroy');
+            Route::post('/rounds/{round}/matchs', [MatchController::class, 'createMatchInRound'])->name('rounds.matchs.store');
+            Route::post('/rounds/{round}/matchs/lot', [MatchController::class, 'createMatchesInRound'])->name('rounds.matchs.store-many');
+            Route::delete('/rounds/{round}/matchs/{match}', [MatchController::class, 'deleteMatchInRound'])->name('rounds.matchs.destroy');
 
             //route 11 (cahier C.7) : Update match points (score d'une équipe dans un match)
-            Route::put('/tournois/{tournoi}/matchs/{match}/score', [MatchController::class, 'updateScore'])->name('tournois.matchs.score.update');
+            Route::put('/tournois/{tournoi}/matchs/{match}/score', [MatchController::class, 'updateMatchPoints'])->name('tournois.matchs.score.update');
         });
     });
 });
