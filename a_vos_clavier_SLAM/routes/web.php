@@ -135,6 +135,10 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::get('/tournois/{tournoi}/matchs', [MatchController::class, 'listMatchesForTournament'])->name('tournois.matchs.index');
     Route::get('/tournois/{tournoi}/matchs/{match}', [MatchController::class, 'getMatchInTournament'])->name('tournois.matchs.show');
 
+    //route 9 (cahier C.4) : gestion des équipes (consultation libre)
+    Route::get('/tournois/{tournoi}/equipes', [TeamController::class, 'listTeamsForTournament'])->name('tournois.equipes.index');
+    Route::get('/tournois/{tournoi}/equipes/{equipe}', [TeamController::class, 'findTeam'])->name('tournois.equipes.show');
+
     Route::middleware('auth')->group(function () {
         //authentification (cahier C.1) : Get the current authenticated user (id, e-mail, nom),
         // 401 pour un visiteur (voir docs/authentification-api.md)
@@ -217,7 +221,7 @@ Route::prefix('api')->name('api.')->group(function () {
                     ->name('tournoi.update');
             });
 
-                /*
+        /*
         |----------------------------------------------------------------------
         | Cahier des charges C.4, C.5, C.6 et C.7 : écritures (administrateurs)
         |----------------------------------------------------------------------
