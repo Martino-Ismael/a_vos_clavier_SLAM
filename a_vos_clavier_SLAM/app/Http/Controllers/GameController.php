@@ -19,7 +19,7 @@ class GameController extends Controller
     /**
      * List games : la liste complète des jeux présents dans le système.
      */
-    public function index(): AnonymousResourceCollection
+    public function listGames(): AnonymousResourceCollection
     {
         return JeuResource::collection(Jeu::query()->orderBy('titre')->get());
     }
@@ -28,7 +28,7 @@ class GameController extends Controller
      * Create a game : entrée = titre du jeu et url de son image.
      * Sortie = HTTP 201 Created avec les données du jeu ajouté, erreur sinon.
      */
-    public function store(Request $request): JsonResponse
+    public function createGame(Request $request): JsonResponse
     {
         $donnees = $request->validate([
             'titre' => ['required', 'string', 'max:255', 'unique:jeux,titre'],
@@ -43,7 +43,7 @@ class GameController extends Controller
     /**
      * Get a game : les détails précis d'un jeu.
      */
-    public function show(Jeu $jeu): JeuResource
+    public function getGame(Jeu $jeu): JeuResource
     {
         return new JeuResource($jeu);
     }
@@ -52,7 +52,7 @@ class GameController extends Controller
      * Update a game : entrée = id du jeu et informations à mettre à jour
      * (une seule suffit). Sortie = les détails du jeu mis à jour.
      */
-    public function update(Request $request, Jeu $jeu): JeuResource
+    public function updateGame(Request $request, Jeu $jeu): JeuResource
     {
         $donnees = $request->validate([
             'titre' => ['sometimes', 'required', 'string', 'max:255', 'unique:jeux,titre,'.$jeu->id],
@@ -68,7 +68,7 @@ class GameController extends Controller
      * Delete a game : supprime définitivement le jeu.
      * Sortie = un message de succès confirmant la suppression.
      */
-    public function destroy(Jeu $jeu): JsonResponse
+    public function deleteGame(Jeu $jeu): JsonResponse
     {
         $jeu->delete();
 

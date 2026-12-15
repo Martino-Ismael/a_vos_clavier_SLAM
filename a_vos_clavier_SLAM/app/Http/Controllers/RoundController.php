@@ -25,7 +25,7 @@ class RoundController extends Controller
      * List rounds for a tournament : pour chaque round, ID, nom et liste des
      * IDs des matchs qui le composent.
      */
-    public function index(Tournoi $tournoi): AnonymousResourceCollection
+    public function listRoundsForTournament(Tournoi $tournoi): AnonymousResourceCollection
     {
         return RoundResource::collection($tournoi->rounds()->with('matchs')->get());
     }
@@ -33,7 +33,7 @@ class RoundController extends Controller
     /**
      * Get a round in a tournament : les détails du round.
      */
-    public function show(Tournoi $tournoi, Round $round): RoundResource
+    public function getRoundInTournament(Tournoi $tournoi, Round $round): RoundResource
     {
         $this->verifierAppartenance($tournoi, $round);
 
@@ -45,7 +45,7 @@ class RoundController extends Controller
      * pour chaque round, l'id et le numéro du round.
      * Sortie = le tournoi mis à jour avec sa liste de rounds.
      */
-    public function store(Request $request, Tournoi $tournoi): JsonResponse
+    public function createRoundsInTournament(Request $request, Tournoi $tournoi): JsonResponse
     {
         $donnees = $request->validate([
             'rounds' => ['required', 'array', 'min:1'],
@@ -77,7 +77,7 @@ class RoundController extends Controller
      * Delete a round in a tournament : supprime le round (et ses matchs).
      * Sortie = le tournoi mis à jour avec sa liste de rounds.
      */
-    public function destroy(Tournoi $tournoi, Round $round): TournoiResource
+    public function deleteRoundInTournament(Tournoi $tournoi, Round $round): TournoiResource
     {
         $this->verifierAppartenance($tournoi, $round);
 

@@ -28,7 +28,7 @@ class MatchController extends Controller
      * List matches for a tournament : pour chaque match, ID, IDs des équipes
      * qui s'affrontent et leurs scores respectifs.
      */
-    public function index(Tournoi $tournoi): AnonymousResourceCollection
+    public function listMatchesForTournament(Tournoi $tournoi): AnonymousResourceCollection
     {
         $matchs = $tournoi->matchs()
             ->with('equipes')
@@ -42,7 +42,7 @@ class MatchController extends Controller
     /**
      * Get a match in a tournament : les détails du match.
      */
-    public function show(Tournoi $tournoi, Rencontre $match): MatchResource
+    public function getMatchInTournament(Tournoi $tournoi, Rencontre $match): MatchResource
     {
         abort_unless($match->round->tournoi_id === $tournoi->id, 404);
 
@@ -53,7 +53,7 @@ class MatchController extends Controller
      * Create a match in a round : entrée = id du match, numéro du match et
      * liste des équipes. Sortie = le round mis à jour avec la liste des matchs.
      */
-    public function store(Request $request, Round $round): JsonResponse
+    public function createMatchInRound(Request $request, Round $round): JsonResponse
     {
         $donnees = $request->validate($this->reglesMatch($round));
 
@@ -67,7 +67,7 @@ class MatchController extends Controller
      * pour chaque match, l'id, le numéro et la liste des équipes.
      * Sortie = le round mis à jour avec la liste des matchs.
      */
-    public function storeMany(Request $request, Round $round): JsonResponse
+    public function createMatchesInRound(Request $request, Round $round): JsonResponse
     {
         $regles = ['matchs' => ['required', 'array', 'min:1']];
 
@@ -95,7 +95,7 @@ class MatchController extends Controller
      * Delete a match in a round : supprime le match.
      * Sortie = le round mis à jour avec la liste des matchs.
      */
-    public function destroy(Round $round, Rencontre $match): RoundResource
+    public function deleteMatchInRound(Round $round, Rencontre $match): RoundResource
     {
         abort_unless($match->round_id === $round->id, 404);
 
@@ -109,7 +109,7 @@ class MatchController extends Controller
      * match. Entrée = id du tournoi, id du match, id de l'équipe et nouveau
      * score. Sortie = un message de succès.
      */
-    public function updateScore(Request $request, Tournoi $tournoi, Rencontre $match): JsonResponse
+    public function updateMatchPoints(Request $request, Tournoi $tournoi, Rencontre $match): JsonResponse
     {
         abort_unless($match->round->tournoi_id === $tournoi->id, 404);
 
