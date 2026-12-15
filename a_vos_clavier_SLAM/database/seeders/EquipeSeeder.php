@@ -89,6 +89,7 @@ class EquipeSeeder extends Seeder
                 'nom' => $e['nom'],
                 'url_image' => 'images/equipes/' . Str::slug($e['nom']) . '.png',
                 'points_tournoi' => $e['points'],
+                'inscription' => 'validee', // équipes du tournoi : inscription déjà validée
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
