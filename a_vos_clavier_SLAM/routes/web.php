@@ -217,12 +217,21 @@ Route::prefix('api')->name('api.')->group(function () {
                     ->name('tournoi.update');
             });
 
-        /*
+                /*
         |----------------------------------------------------------------------
-        | Cahier des charges C.5, C.6 et C.7 : écritures (administrateurs)
+        | Cahier des charges C.4, C.5, C.6 et C.7 : écritures (administrateurs)
         |----------------------------------------------------------------------
         */
         Route::middleware('permission:gerer-donnees')->group(function () {
+            //route 9 (cahier C.4) : gestion des équipes d'un tournoi
+            Route::post('/tournois/{tournoi}/equipes', [TeamController::class, 'createTeamInTournament'])->name('tournois.equipes.store');
+            Route::put('/tournois/{tournoi}/equipes/{equipe}', [TeamController::class, 'updateTeamInTournament'])->name('tournois.equipes.update');
+            Route::delete('/tournois/{tournoi}/equipes/{equipe}', [TeamController::class, 'removeTeamFromTournament'])->name('tournois.equipes.destroy');
+
+            //route 9 (cahier C.4) : joueurs d'une équipe
+            Route::post('/tournois/{tournoi}/equipes/{equipe}/joueurs/{joueur}', [TeamController::class, 'addPlayerToTeam'])->name('tournois.equipes.joueurs.store');
+            Route::delete('/tournois/{tournoi}/equipes/{equipe}/joueurs/{joueur}', [TeamController::class, 'removePlayerFromTeam'])->name('tournois.equipes.joueurs.destroy');
+
             //route 10 (cahier C.5) : gestion des joueurs
             Route::post('/joueurs', [PlayerController::class, 'createPlayer'])->name('joueurs.store');
             Route::put('/joueurs/{player}', [PlayerController::class, 'updatePlayer'])->name('joueurs.update');
