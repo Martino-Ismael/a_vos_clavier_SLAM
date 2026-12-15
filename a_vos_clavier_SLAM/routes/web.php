@@ -37,6 +37,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+//route 1 : page d'accueil (publique : visiteur et personne connectée)
+Route::view('/', 'accueil')->name('accueil');
+
 // Réservé aux visiteurs : une personne déjà connectée est redirigée.
 Route::middleware('guest')->group(function () {
     //route 2 : page de connexion (le nom 'login' sert aussi au middleware 'auth')
