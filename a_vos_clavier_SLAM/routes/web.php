@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\CurrentUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\MatchController;
@@ -138,7 +139,7 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::middleware('auth')->group(function () {
         //authentification (cahier C.1) : Get the current authenticated user (id, e-mail, nom),
         // 401 pour un visiteur (voir docs/authentification-api.md)
-        Route::get('/user', [AuthController::class, 'getCurrentUser'])->name('user');
+        Route::get('/user', CurrentUserController::class)->name('user');
 
         //route 7 (cahier C.2) : gestion des utilisateurs. Chacun ne modifie que son
         // propre compte, un administrateur tous (vérifié dans UserController).
