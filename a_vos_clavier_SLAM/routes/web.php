@@ -8,6 +8,7 @@ use App\Http\Controllers\RoundController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TournamentController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\FormatController;
 use App\Models\Equipe;
 use Illuminate\Support\Facades\Route;
 
@@ -245,6 +246,9 @@ Route::prefix('api')->name('api.')->group(function () {
             Route::post('/jeux', [GameController::class, 'createGame'])->name('jeux.store');
             Route::put('/jeux/{jeu}', [GameController::class, 'updateGame'])->name('jeux.update');
             Route::delete('/jeux/{jeu}', [GameController::class, 'deleteGame'])->name('jeux.destroy');
+
+            //route 12 : format du tournoi, tirage au sort des poules
+            Route::get('/tournois/{tournoi}/poules/tirage', [FormatController::class, 'tirerPoules'])->name('tournois.poules.tirage');
 
             //route 12 (cahier C.7) : rounds d'un tournoi
             Route::post('/tournois/{tournoi}/rounds', [RoundController::class, 'createRoundsInTournament'])->name('tournois.rounds.store');

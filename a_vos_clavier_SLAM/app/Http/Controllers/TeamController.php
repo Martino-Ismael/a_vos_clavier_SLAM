@@ -6,9 +6,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Models\Equipe;
+use Illuminate\Contracts\View\View;
 
 class TeamController extends Controller
 {
+
     public function listTeamsForTournament(string $tournamentId): JsonResponse
     {
         abort_unless(DB::table('tournois')->where('id', $tournamentId)->exists(), 404);
@@ -17,7 +20,7 @@ class TeamController extends Controller
             ->where('tournoi_id', $tournamentId)
             ->orderBy('nom')
             ->get()
-            ->map(fn (object $team): array => $this->teamWithPlayers($team));
+            ->map(fn(object $team): array => $this->teamWithPlayers($team));
 
         return response()->json(['data' => $teams]);
     }
@@ -49,7 +52,7 @@ class TeamController extends Controller
         ], 201);
     }
 
-    public function findTeam(string $teamId, string $tournamentId): JsonResponse
+    public function findTeam(string $tournamentId, string $teamId): JsonResponse
     {
         $team = DB::table('equipes')->where('id', $teamId)->first();
         abort_if($team === null, 404);
@@ -95,9 +98,12 @@ class TeamController extends Controller
         return response()->json([], 204);
     }
 
-    public function addPlayerToTeam(Request $request, string $teamId, string $playerId,
-    string $tournamentId): JsonResponse
-    {
+    public function addPlayerToTeam(
+        Request $request,
+        string $tournamentId,
+        string $teamId,
+        string $playerId
+    ): JsonResponse {
         abort_unless(DB::table('equipes')->where('id', $teamId)->exists(), 404);
 
         $data = $request->validate([
@@ -120,8 +126,11 @@ class TeamController extends Controller
         ], 201);
     }
 
-    public function removePlayerFromTeam(string $teamId, string $tournamentId, string $playerId): JsonResponse
-    {
+    public function removePlayerFromTeam(
+        string $tournamentId,
+        string $teamId,
+        string $playerId
+    ): JsonResponse {
         $deleted = DB::table('joueurs')
             ->where('id', $playerId)
             ->where('equipe_id', $teamId)
