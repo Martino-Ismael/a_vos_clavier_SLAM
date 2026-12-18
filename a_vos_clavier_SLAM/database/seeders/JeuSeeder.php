@@ -12,12 +12,11 @@ class JeuSeeder extends Seeder
     {
         $now = now();
         $jeuId = (string) Str::uuid();
-        $titre = fake()->unique()->words(2, true);
 
         DB::table('jeux')->insert([
             'id' => $jeuId,
-            'titre' => $titre,
-            'url_image' => 'images/jeux/'.Str::slug($titre).'.png',
+            'titre' => 'Counter-Strike 2',
+            'url_image' => 'images/jeux/counter-strike-2.png',
             'created_at' => $now,
             'updated_at' => $now,
         ]);
